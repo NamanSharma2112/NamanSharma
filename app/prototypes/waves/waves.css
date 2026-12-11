@@ -1,0 +1,90 @@
+/* Placement styles for the three Distortion wave variants. Prototype only.
+   The wave stacks its views and overlay in one grid cell; every view gets
+   an opaque ground so the picture it bends is whole. */
+
+/* the framed cards of 1 and 2 */
+.front .wv-card {
+  width: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--edge);
+  background: var(--raised);
+}
+.front .wv-view {
+  background: var(--raised);
+  padding: 22px 22px 80px;
+  min-height: 100%;
+}
+.front .wv-view p { margin: 0; }
+.front .wv-eyebrow { font-size: 13px; color: var(--quiet); }
+.front .wv-title { color: var(--ink); font-weight: 500; margin-top: 6px !important; }
+.front .wv-body { font-size: 14px; line-height: 22px; margin-top: 6px !important; }
+
+/* 1 · Sent: one full-width button along the bottom of the card */
+.front .wv-btn {
+  position: absolute;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+.front .wv-btn-bottom {
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  height: 40px;
+  border-radius: 999px;
+  background: #ededed;
+  color: #0a0a0a;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 160ms ease, transform 160ms var(--ease);
+}
+@media (hover: hover) { .front .wv-btn-bottom:hover { background: #fff; } }
+.front .wv-btn-bottom:active { transform: scale(0.98); }
+
+/* 2 · Projects: a shot over its words, and a tall strip down the left */
+.front .wv-proj { padding: 0 0 0 44px; }
+.front .wv-shot { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.front .wv-proj-text { padding: 16px 20px 20px; }
+.front .wv-proj-text .wv-eyebrow { margin-top: 10px !important; }
+.front .wv-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-right: 1px solid var(--edge);
+  background: #101010;
+  color: var(--body);
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+@media (hover: hover) { .front .wv-edge:hover { color: var(--ink); background: #161616; } }
+.front .wv-edge:active svg { transform: translateX(2px); }
+
+/* 3 · Ghost: frameless, the intro itself; the ghost sits where the mark does */
+.front .wv-intro { width: 100%; }
+.front .wv-intro-view { background: var(--ground); }
+.front .wv-intro-view > * + * { margin-top: 24px; }
+.front .wv-intro-view :where(p, h1) { margin: 0; font: inherit; }
+.front .wv-intro-view .name { color: var(--ink); font-weight: 500; }
+.front .wv-ghost-room { height: 64px; margin: 0 0 20px; }
+.front .wv-ghost-room + .name { margin-top: 0; }
+.front .wv-ghost {
+  position: absolute;
+  top: 0;
+  left: -6px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+@media (min-width: 1024px) and (min-height: 740px) {
+  .front .wv-ghost-room { height: 80px; margin-bottom: 24px; }
+  .front .wv-ghost { height: 80px; }
+  .front .wv-intro-view > * + * { margin-top: 28px; }
+}

@@ -1,0 +1,41 @@
+/* Placement styles for the three DitherBook variants. Prototype only. */
+
+/* 1 · Chapter: the book at the column's width, caption under it */
+.front .book-row { margin-top: 20px !important; }
+.front .book-cap { font-size: 14px; color: var(--body); margin-top: 16px !important; }
+.front .book-proj { color: var(--ink); font-weight: 500; }
+.front .book-of, .page .book-of { margin-left: 8px; color: var(--quiet); font-variant-numeric: tabular-nums; }
+
+/* 2 · Desk: a small book lying to the right of the intro, a little askew.
+   Positioned against the chapter, not the column, and only where there is
+   room for it beside the words. */
+.front .desk {
+  position: absolute;
+  top: calc(50% - 150px);
+  right: max(32px, calc(50% - 40rem));
+  width: min(360px, 30vw);
+  pointer-events: none;
+}
+.front .desk-in { pointer-events: auto; }
+.front .desk-book { transform: rotate(-3deg); }
+.front .desk-cap { margin-top: 18px !important; font-size: 13px; color: var(--quiet); text-align: center; }
+@media (max-width: 1099px) {
+  .front .desk { display: none; }
+}
+
+/* 3 · Case file: a project page that scrolls */
+.page .case-tabs { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
+.page .case-tabs button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--quiet);
+  font: inherit;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+@media (hover: hover) { .page .case-tabs button:hover { color: var(--body); } }
+.page .case-tabs button[aria-selected="true"] { color: var(--ink); }
+.page .case-book { margin-top: 32px; }
+.page .case-cap { margin-top: 16px; font-size: 14px; }
+.page .case-cap .book-of { margin: 0 8px 0 0; }

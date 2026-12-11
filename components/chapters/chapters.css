@@ -96,6 +96,10 @@ html:has(.front) body {
   }
   @media (hover: hover) { .front .cta:hover { background: #1c1c1c; border-color: #333; } }
   .front .cta:active { transform: scale(0.97); }
+  .front .cta-pair { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  /* the second choice: no fill, the border alone */
+  .front .cta-quiet { background: transparent; border-color: #262626; color: var(--body); }
+  @media (hover: hover) { .front .cta-quiet:hover { background: #121212; border-color: #333; color: var(--ink); } }
 
   .front .socials {
     position: fixed;
@@ -160,6 +164,39 @@ html:has(.front) body {
     transition: opacity 200ms ease, transform 300ms var(--ease);
   }
   .front .soc-names[data-open] li { opacity: 1; transform: translate(0, 50%); }
+
+  /* ── Star on GitHub (StarOnGithub.tsx), top right ─────────────────────
+     Level with the island at the top centre; a faint glass pill, so it
+     reads as a way out of the page rather than part of a chapter. */
+  .front .star-gh {
+    position: fixed;
+    top: max(15px, env(safe-area-inset-top));
+    right: 24px;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 36px;
+    padding: 0 20px;
+    border-radius: 40px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    color: var(--ink);
+    text-decoration: none;
+    -webkit-user-select: none;
+    user-select: none;
+    transition: background-color 150ms ease;
+  }
+  @media (hover: hover) { .front .star-gh:hover { background: rgba(255, 255, 255, 0.06); color: var(--ink); } }
+  .front .star-gh-icon { position: relative; width: 16px; height: 16px; flex-shrink: 0; }
+  .front .star-gh-face { position: absolute; inset: 0; display: grid; place-items: center; }
+  .front .star-gh-star { color: #facc15; }
+  .front .star-gh-spark { position: absolute; top: -12px; right: -8px; display: grid; color: #fef08a; }
+  .front .star-gh-label { font-size: 13px; font-weight: 500; letter-spacing: -0.01em; }
+  @media (max-width: 560px) {
+    .front .star-gh { right: 20px; width: 36px; padding: 0; justify-content: center; }
+    .front .star-gh-label { display: none; }
+  }
 
   /* ── the dots ──────────────────────────────────────────────────────── */
   .front .dots {

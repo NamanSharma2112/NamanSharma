@@ -1,0 +1,37 @@
+/* FocusBlur: a row of links; the ones not chosen blur and fade. */
+.fb { display: flex; flex-wrap: wrap; align-items: center; }
+.fb-lg { gap: 12px 28px; }
+.fb-sm { gap: 4px 18px; }
+
+:is(.front, .page) .fb-link {
+  position: relative;
+  color: var(--body);
+  text-decoration: none;
+  outline: none;
+  transition: filter 250ms ease, opacity 250ms ease, color 160ms ease;
+}
+.fb-lg .fb-link { font-size: 22px; line-height: 32px; font-weight: 500; letter-spacing: -0.01em; }
+.fb-sm .fb-link { font-size: 14px; line-height: 24px; }
+
+:is(.front, .page) .fb-link[data-on] { color: var(--ink); }
+.fb-link[data-out] { filter: blur(4px); opacity: 0.4; }
+@media (prefers-reduced-motion: reduce) {
+  .fb-link[data-out] { filter: none; opacity: 0.35; }
+}
+
+.fb-label { position: relative; z-index: 1; }
+.fb-ring {
+  position: absolute;
+  inset: -4px -8px;
+  border: 1.5px dashed var(--rule);
+  border-radius: 8px;
+  pointer-events: none;
+}
+.fb-sm .fb-ring { inset: -2px -7px; border-radius: 6px; border-width: 1px; }
+
+/* 2 · Corner row: level with the chapter dots; on a phone it folds onto
+   two lines so it stays clear of them */
+.front .fb-corner { bottom: max(26px, env(safe-area-inset-bottom)); }
+@media (max-width: 560px) {
+  .front .fb-corner .fb { max-width: 132px; }
+}

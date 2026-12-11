@@ -13,6 +13,7 @@
     "border-beam": "^1.4.1",
     "bot-avatars": "^0.2.2",
     "clsx": "^2.1.1",
+    "distortion-waves": "^0.1.0",
     "liquid-gooey": "^0.2.2",
     "lucide-react": "^1.7.0",
     "motion": "^12.40.0",

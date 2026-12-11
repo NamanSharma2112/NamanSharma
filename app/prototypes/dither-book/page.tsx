@@ -1,0 +1,11 @@
+import type { Metadata } from "next";
+import { Harness } from "./Harness";
+
+export const metadata: Metadata = {
+  title: "Prototype · Dither book",
+  robots: { index: false, follow: false },
+};
+
+export default function Page() {
+  return <Harness />;
+}

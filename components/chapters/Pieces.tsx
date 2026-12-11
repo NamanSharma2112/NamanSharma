@@ -170,17 +170,24 @@ export function Mark({ sleeping = false }: { sleeping?: boolean }) {
 /* ── the one call to action ─────────────────────────────────────────────
    LinkedIn rather than email: one click, no mail client, and it shows the
    profile at the same time. Email stays in the socials and the last
-   chapter. A highlighted CTA, so the border beam's Pulse type that breathes inside
-   the border (pulse-inner). Pulse types switch themselves off under
-   reduced motion. */
+   chapter. The one highlighted button, so it alone carries the border
+   beam: the full-border rotating glow (md), in colour. Follow on X sits
+   beside it as the plain second choice; one moving light keeps it clear
+   which is the main way in. */
 export function ContactCta() {
   return (
-    <BorderBeam size="pulse-inner" theme="dark" strength={0.85} style={{ display: "inline-block", borderRadius: 999 }}>
-      <a className="cta" href="https://www.linkedin.com/in/namansharma--ns/" target="_blank" rel="noopener noreferrer">
-        <LinkedIn />
-        Connect on LinkedIn
+    <span className="cta-pair">
+      <BorderBeam size="md" colorVariant="colorful" theme="dark" strength={0.7} style={{ display: "inline-block", borderRadius: 999 }}>
+        <a className="cta" href="https://www.linkedin.com/in/namansharma--ns/" target="_blank" rel="noopener noreferrer">
+          <LinkedIn />
+          Connect on LinkedIn
+        </a>
+      </BorderBeam>
+      <a className="cta cta-quiet" href="https://x.com/intent/follow?screen_name=NamanSharma2112" target="_blank" rel="noopener noreferrer">
+        <SiX size={13} aria-hidden="true" />
+        Follow on X
       </a>
-    </BorderBeam>
+    </span>
   );
 }
 

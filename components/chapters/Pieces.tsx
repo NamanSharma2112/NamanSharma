@@ -170,10 +170,9 @@ export function Mark({ sleeping = false }: { sleeping?: boolean }) {
 /* ── the one call to action ─────────────────────────────────────────────
    LinkedIn rather than email: one click, no mail client, and it shows the
    profile at the same time. Email stays in the socials and the last
-   chapter. The one highlighted button, so it alone carries the border
-   beam: the full-border rotating glow (md), in colour. Follow on X sits
-   beside it as the plain second choice; one moving light keeps it clear
-   which is the main way in. */
+   chapter. Both buttons carry the border beam, the full-border rotating
+   glow (md): LinkedIn in colour as the main way in, Follow on X in mono,
+   X's own black and white, so the pair still reads first and second. */
 export function ContactCta() {
   return (
     <span className="cta-pair">
@@ -183,10 +182,12 @@ export function ContactCta() {
           Connect on LinkedIn
         </a>
       </BorderBeam>
-      <a className="cta cta-quiet" href="https://x.com/intent/follow?screen_name=NamanSharma2112" target="_blank" rel="noopener noreferrer">
-        <SiX size={13} aria-hidden="true" />
-        Follow on X
-      </a>
+      <BorderBeam size="md" colorVariant="mono" theme="dark" strength={0.7} style={{ display: "inline-block", borderRadius: 999 }}>
+        <a className="cta cta-quiet" href="https://x.com/intent/follow?screen_name=NamanSharma2112" target="_blank" rel="noopener noreferrer">
+          <SiX size={13} aria-hidden="true" />
+          Follow on X
+        </a>
+      </BorderBeam>
     </span>
   );
 }

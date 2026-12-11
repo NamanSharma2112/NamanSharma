@@ -5,7 +5,6 @@ import Link from "next/link";
 import { Chapters, type Chapter } from "@/components/chapters/Chapters";
 import { ContactCta, Mark, Socials } from "@/components/chapters/Pieces";
 import { Signature } from "@/components/chapters/Signature";
-import { StarOnGithub } from "@/components/chapters/StarOnGithub";
 import "@/components/chapters/chapters.css";
 
 /* The front page as app/page.tsx builds it, in pieces, so a prototype can
@@ -76,7 +75,6 @@ export function Front({ chapters, corner }: { chapters: Chapter[]; corner?: Reac
       ) : (
         corner
       )}
-      <StarOnGithub />
     </div>
   );
 }

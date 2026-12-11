@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Chapters } from "@/components/chapters/Chapters";
 import { ContactCta, Mark, Socials } from "@/components/chapters/Pieces";
 import { Signature } from "@/components/chapters/Signature";
-import { StarOnGithub } from "@/components/chapters/StarOnGithub";
 import "@/components/chapters/chapters.css";
 
 export const metadata: Metadata = {
@@ -74,7 +73,6 @@ export default function Home() {
       <div className="socials">
         <Socials />
       </div>
-      <StarOnGithub />
     </div>
   );
 }

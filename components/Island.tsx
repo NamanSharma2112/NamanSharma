@@ -44,9 +44,10 @@ const PLACES = [
   { href: "/", label: "Home" },
   { href: "/work", label: "Work" },
   { href: "/blog", label: "Writing" },
+  { href: "/playground", label: "Play" },
 ] as const;
 
-const placeOf = (path: string) => (path.startsWith("/work") ? 1 : path.startsWith("/blog") ? 2 : 0);
+const placeOf = (path: string) => (path.startsWith("/work") ? 1 : path.startsWith("/blog") ? 2 : path.startsWith("/playground") ? 3 : 0);
 
 /* shut it is a pill this tall; open it is a little taller, as the phone's
    is when it holds more */

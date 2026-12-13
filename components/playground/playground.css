@@ -267,9 +267,12 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
-  gap: 40px 36px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 48px 44px;
 }
+/* the one being looked at sits above its neighbours */
+.sleeves > li { position: relative; }
+.sleeves > li:has(.sleeve:hover) { z-index: 1; }
 .sleeves > li { transition: opacity 250ms ease; }
 .sleeves:not([data-flown]) > li { animation: pg-fade 800ms calc(var(--i) * 40ms) var(--spring) both; }
 .sleeves[data-flown] :is(.sleeve-title, .sleeve-artist) { animation: pg-in 520ms calc(420ms + var(--i) * 30ms) var(--ease) both; }
@@ -293,7 +296,7 @@
 }
 .sleeve-disc {
   position: relative;
-  width: 78%;
+  width: 74%;
   aspect-ratio: 1;
   border-radius: 50%;
   border: 2px solid hsl(var(--hue) 60% 50% / 0.5);
@@ -332,7 +335,7 @@
 .sleeve:focus-visible .sleeve-art { outline-color: var(--ink); }
 @media (hover: hover) and (pointer: fine) {
   .sleeves:not([data-has-open]) > li:has(.sleeve:hover) .sleeve-art { transform: rotateY(-35deg); }
-  .sleeves:not([data-has-open]) > li:has(.sleeve:hover) .sleeve-rec { translate: 40% 0; }
+  .sleeves:not([data-has-open]) > li:has(.sleeve:hover) .sleeve-rec { translate: 26% 0; }
   .sleeves:not([data-has-open]) > li:has(.sleeve:hover) .sleeve-label { animation-play-state: running; }
   .sleeves:not([data-has-open]):has(.sleeve:hover) > li:not(:has(.sleeve:hover)) { opacity: 0.5; }
 }
@@ -341,8 +344,8 @@
 .sleeves > li[data-open] .sleeve-rec { translate: 0 0; }
 .sleeves > li[data-open] :is(.sleeve-title, .sleeve-artist) { opacity: 0; transition: opacity 200ms ease; }
 .sleeves[data-has-open] > li:not([data-open]) { opacity: 0; }
-.sleeve-title { margin: 14px 0 0; color: var(--ink); font-weight: 500; }
-.sleeve-artist { margin: 0; color: var(--quiet); font-size: 14px; }
+.sleeve-title { margin: 16px 0 0; color: var(--ink); font-weight: 500; line-height: 22px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sleeve-artist { margin: 2px 0 0; color: var(--quiet); font-size: 14px; line-height: 20px; }
 
 /* ── the turntable ────────────────────────────────────────────────────── */
 .deck {
@@ -807,12 +810,13 @@
 
 /* ── smaller screens ──────────────────────────────────────────────────── */
 @media (max-width: 860px) {
+  .sleeves { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 32px; }
   .deck { grid-template-columns: 1fr; gap: 32px; }
 }
 @media (max-width: 640px) {
   .crates { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
   .crate-stage { --size: clamp(40px, 11vw, 60px); }
-  .sleeves { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; }
+  .sleeves { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; }
   .prints { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
   .print { padding: 6px 6px 0; }
   .print-cap { font-size: 11px; padding: 6px 1px 8px; }

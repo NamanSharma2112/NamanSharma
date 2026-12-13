@@ -168,6 +168,7 @@
 /* the back cover: a board covered in the same leather */
 .nb-board {
   position: absolute;
+  transform: translateZ(-1px);
   left: 50%;
   top: calc(var(--bw) * -1);
   width: calc(var(--pw) + var(--bw));
@@ -303,11 +304,13 @@
   height: var(--ph);
   transform-origin: 0 50%;
   transform-style: preserve-3d;
-  transition: transform 900ms var(--io);
+  transform: translateZ(var(--z)) rotateY(0deg);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.nb-leaf[data-turned] { transform: rotateY(-180deg); }
+.nb-leaf[data-turned] { transform: translateZ(var(--z)) rotateY(-180deg); }
+/* in the air, it is drawn by its curl instead */
+.nb-leaf[data-flying] { visibility: hidden; }
 .nb-leaf[data-cover] {
   top: calc(var(--bw) * -1);
   width: calc(var(--pw) + var(--bw));
@@ -322,22 +325,29 @@
 }
 .nb-back { transform: rotateY(180deg); }
 
-/* a page in the air: darkest as it stands on end, away from the light */
-.nb-shade {
+/* ── a page in the air: strips of it, hinged one to the next ── */
+.nb-curls { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+.nb-curl { position: absolute; transform-style: preserve-3d; pointer-events: none; }
+.nb-curl * { animation: none !important; transition: none !important; }
+.nb-seg { position: absolute; top: 0; height: 100%; transform-origin: 0 50%; transform-style: preserve-3d; }
+/* each strip a hair wider than its share, so no seam opens at a hinge */
+.nb-win {
   position: absolute;
-  inset: 0;
-  z-index: 20;
-  pointer-events: none;
-  border-radius: inherit;
-  opacity: 0;
-  background: linear-gradient(90deg, rgba(30, 22, 12, 0.18), rgba(30, 22, 12, 0.5));
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: -0.75px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
-.nb-back .nb-shade { background: linear-gradient(270deg, rgba(30, 22, 12, 0.18), rgba(30, 22, 12, 0.5)); }
-.nb-leaf[data-dir] .nb-shade { animation: nb-shade 900ms var(--io) var(--delay) both; }
-.nb-leaf[data-held] .nb-shade { animation: none; opacity: calc(sin(var(--p) * 180deg) * 0.95); }
-@keyframes nb-shade {
-  50% { opacity: 0.95; }
-}
+.nb-win-back { left: -0.75px; right: 0; transform: rotateY(180deg); }
+.nb-copy { position: absolute; top: 0; perspective: 2000px; }
+.nb-wshade { position: absolute; inset: 0; }
+/* its shadow, on the page it leaves and the page it falls onto */
+.nb-cast { position: absolute; top: 0; width: 100%; height: 100%; opacity: 0; }
+.nb-cast-r { left: 0; background: linear-gradient(90deg, rgba(28, 18, 6, 0.42), rgba(28, 18, 6, 0.12) 45%, transparent 80%); }
+.nb-cast-l { right: 100%; background: linear-gradient(270deg, rgba(28, 18, 6, 0.42), rgba(28, 18, 6, 0.12) 45%, transparent 80%); }
 
 /* ── the cover ────────────────────────────────────────────────────────── */
 .nb-cover {
@@ -591,7 +601,7 @@
   transition: scale 200ms var(--spring);
 }
 .nb-stamps .nb-stamp { display: block; width: 100%; height: 100%; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18)); }
-.nb-leaf[data-inked] .nb-stamps button { opacity: 1; animation: nb-thunk 520ms calc(300ms + var(--k) * 110ms) cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+:is(.nb-leaf, .nb-curl)[data-inked] .nb-stamps button { opacity: 1; animation: nb-thunk 520ms calc(300ms + var(--k) * 110ms) cubic-bezier(0.3, 1.4, 0.5, 1) both; }
 .nb-stamps button:focus-visible { outline: 2px solid #3a48e0; outline-offset: 3px; }
 @media (hover: hover) and (pointer: fine) {
   .nb-stamps button:hover { scale: 1.06; }
@@ -621,7 +631,7 @@
   box-shadow: 0 calc(var(--u) * 0.6) calc(var(--u) * 1.4) rgba(0, 0, 0, 0.25);
   opacity: 0;
 }
-.nb-leaf[data-inked] .nb-tag { opacity: 1; animation: nb-stick 700ms 1300ms var(--spring) both; }
+:is(.nb-leaf, .nb-curl)[data-inked] .nb-tag { opacity: 1; animation: nb-stick 700ms 1300ms var(--spring) both; }
 @keyframes nb-stick {
   0% { opacity: 0; transform: translate(14%, -18%) rotate(12deg) scale(1.12); box-shadow: 0 calc(var(--u) * 4) calc(var(--u) * 6) rgba(0, 0, 0, 0.3); }
   100% { opacity: 1; transform: none; }
@@ -845,7 +855,7 @@
   rotate: 7deg;
 }
 .nb-stamp-slot .nb-stamp { display: block; width: 100%; height: auto; opacity: 0; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.2)); }
-.nb-leaf[data-inked] .nb-stamp-slot .nb-stamp { opacity: 1; animation: nb-thunk 520ms 250ms cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+:is(.nb-leaf, .nb-curl)[data-inked] .nb-stamp-slot .nb-stamp { opacity: 1; animation: nb-thunk 520ms 250ms cubic-bezier(0.3, 1.4, 0.5, 1) both; }
 /* and its postmark, inked over its corner */
 .nb-ink {
   position: absolute;
@@ -858,7 +868,7 @@
   opacity: 0;
   background: repeating-linear-gradient(0deg, transparent 0 calc(var(--u) * 2), hsl(var(--hue) 55% 38% / 0.45) calc(var(--u) * 2) calc(var(--u) * 2.6)) center / 160% 34% no-repeat;
 }
-.nb-leaf[data-inked] .nb-ink { animation: nb-ink 360ms 560ms ease-out both; }
+:is(.nb-leaf, .nb-curl)[data-inked] .nb-ink { animation: nb-ink 360ms 560ms ease-out both; }
 @keyframes nb-ink {
   from { opacity: 0; scale: 1.25; }
   to { opacity: 1; scale: 1; }
@@ -913,7 +923,7 @@
   -webkit-mask: linear-gradient(#000 0 0) center / calc(100% - var(--u) * 2.2) calc(100% - var(--u) * 2.2) no-repeat, radial-gradient(circle calc(var(--u) * 0.7), transparent 96%, #000) calc(var(--u) * -1.1) calc(var(--u) * -1.1) / calc(var(--u) * 2.2) calc(var(--u) * 2.2);
   mask: linear-gradient(#000 0 0) center / calc(100% - var(--u) * 2.2) calc(100% - var(--u) * 2.2) no-repeat, radial-gradient(circle calc(var(--u) * 0.7), transparent 96%, #000) calc(var(--u) * -1.1) calc(var(--u) * -1.1) / calc(var(--u) * 2.2) calc(var(--u) * 2.2);
 }
-.nb-leaf[data-inked] .nb-visas li { opacity: 1; animation: nb-thunk 520ms calc(280ms + var(--k) * 120ms) cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+:is(.nb-leaf, .nb-curl)[data-inked] .nb-visas li { opacity: 1; animation: nb-thunk 520ms calc(280ms + var(--k) * 120ms) cubic-bezier(0.3, 1.4, 0.5, 1) both; }
 .nb-visa-top { font: 700 calc(var(--u) * 1.3) / 1 var(--nb-mono), monospace; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.6; }
 .nb-visa-role { font: 400 calc(var(--u) * 4.2) / 1 var(--nb-display), Impact, sans-serif; text-transform: uppercase; }
 .nb-visa-n { font: 700 calc(var(--u) * 1.3) / 1 var(--nb-mono), monospace; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.6; }
@@ -939,7 +949,7 @@
   box-shadow: 0 calc(var(--u) * 0.5) calc(var(--u) * 1.2) rgba(0, 0, 0, 0.25);
   opacity: 0;
 }
-.nb-leaf[data-inked] .nb-shipped { opacity: 1; animation: nb-stick 700ms 1100ms var(--spring) both; }
+:is(.nb-leaf, .nb-curl)[data-inked] .nb-shipped { opacity: 1; animation: nb-stick 700ms 1100ms var(--spring) both; }
 .nb-shipped-top,
 .nb-shipped-bot { font: 700 calc(var(--u) * 1.3) / 1 var(--nb-mono), monospace; letter-spacing: 0.14em; text-transform: uppercase; }
 .nb-shipped-n { font: 400 calc(var(--u) * 7) / 1 var(--nb-display), Impact, sans-serif; }

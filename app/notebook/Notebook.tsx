@@ -5,6 +5,7 @@ import Link from "next/link";
 import { COUNTS, ENTRIES, pad, shot, type Entry } from "./data";
 import { Stamp } from "./Stamp";
 import { Sun } from "./Sun";
+import { makeCurl, step, type Curl } from "./curl";
 import { FONTS } from "./fonts";
 import "./notebook.css";
 
@@ -27,8 +28,9 @@ import "./notebook.css";
      what it took, cont. / the last page
    and under them all, the inside of the back cover. */
 
-const TURN = 900;
-const RIFFLE = 85;
+/* the gap between one leaf and the next in a pile, so no two ever lie in
+   the same plane and flicker through each other */
+const Z = 0.7;
 
 type Ctx = { at: number; go: (to: number) => void; wall: boolean; setWall: (open: boolean) => void };
 const Book = React.createContext<Ctx>({ at: 0, go: () => {}, wall: false, setWall: () => {} });
@@ -56,13 +58,13 @@ export function Notebook() {
   const N = leaves.length;
 
   const [at, setAt] = React.useState(0);
-  const [moving, setMoving] = React.useState<{ from: number; to: number } | null>(null);
   const [wall, setWall] = React.useState(false);
   /* on a phone a spread does not fit: one page at a time, the book slid
      to show the left or the right one */
   const [narrow, setNarrow] = React.useState(false);
   const [side, setSide] = React.useState<"l" | "r">("r");
-  const timer = React.useRef(0);
+  /* the leaves in the air: each is drawn by its curl, and hidden itself */
+  const [flying, setFlying] = React.useState<Set<number>>(() => new Set());
   const live = React.useRef({ at, side, narrow, wall });
   React.useLayoutEffect(() => {
     live.current = { at, side, narrow, wall };
@@ -72,9 +74,9 @@ export function Notebook() {
      stay */
   const [inked, setInked] = React.useState<Set<number>>(() => new Set());
   React.useEffect(() => {
-    if (moving) return;
+    if (flying.size) return;
     setInked((s) => (s.has(at) ? s : new Set(s).add(at)));
-  }, [at, moving]);
+  }, [at, flying]);
 
   React.useEffect(() => {
     const m = matchMedia("(max-width: 720px)");
@@ -84,22 +86,88 @@ export function Notebook() {
     return () => m.removeEventListener("change", set);
   }, []);
 
+  /* ── turning ── */
+  const book = React.useRef<HTMLDivElement>(null);
+  const host = React.useRef<HTMLDivElement>(null);
+  const els = React.useRef<(HTMLDivElement | null)[]>([]);
+  const curls = React.useRef(new Map<number, Curl>());
+  const raf = React.useRef(0);
+  const last = React.useRef(0);
+
+  /* how far above the desk a leaf lies: the top of each pile highest */
+  const zOf = React.useCallback((i: number, turned: boolean) => (turned ? i + 1 : N - i) * Z, [N]);
+
+  const loop = React.useCallback(() => {
+    if (raf.current) return;
+    last.current = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(0.1, (now - last.current) / 1000);
+      last.current = now;
+      const landed: Curl[] = [];
+      curls.current.forEach((c) => {
+        if (step(c, now, dt)) landed.push(c);
+      });
+      if (landed.length) {
+        landed.forEach((c) => curls.current.delete(c.i));
+        setFlying((s) => {
+          const n = new Set(s);
+          landed.forEach((c) => n.delete(c.i));
+          return n;
+        });
+        /* the page is drawn in place under its copy before the copy goes */
+        requestAnimationFrame(() => requestAnimationFrame(() => landed.forEach((c) => c.root.remove())));
+      }
+      raf.current = curls.current.size ? requestAnimationFrame(tick) : 0;
+    };
+    raf.current = requestAnimationFrame(tick);
+  }, []);
+  React.useEffect(() => () => cancelAnimationFrame(raf.current), []);
+
+  /* lift a leaf into the air, or take hold of the one already there */
+  const lift = React.useCallback(
+    (i: number, strips: number) => {
+      let c = curls.current.get(i);
+      if (c) return c;
+      const el = els.current[i];
+      if (!el || !host.current) return null;
+      const q = i < live.current.at ? 1 : 0;
+      c = makeCurl(el, host.current, i, strips, i === 0, zOf(i, false), zOf(i, true), q);
+      curls.current.set(i, c);
+      setFlying((s) => new Set(s).add(i));
+      return c;
+    },
+    [zOf],
+  );
+
   const go = React.useCallback(
     (to: number, toSide: "l" | "r" = "l") => {
       const t = Math.max(0, Math.min(N, to));
+      const from = live.current.at;
       setWall(false);
       setSide(t === 0 ? "r" : toSide);
-      setAt((from) => {
-        if (from === t) return from;
-        setMoving({ from, to: t });
-        clearTimeout(timer.current);
-        timer.current = window.setTimeout(() => setMoving(null), TURN + Math.abs(t - from) * RIFFLE + 80);
-        return t;
-      });
+      if (from === t) return;
+      if (!still()) {
+        /* every leaf between here and there goes over, one just after
+           another; more of them, and each goes quicker */
+        const n = Math.abs(t - from);
+        const ids = t > from ? Array.from({ length: n }, (_, k) => from + k) : Array.from({ length: n }, (_, k) => from - 1 - k);
+        const now = performance.now();
+        ids.forEach((i, k) => {
+          const c = lift(i, n > 2 ? 5 : 14);
+          if (!c) return;
+          c.mode = "tween";
+          c.q0 = c.q;
+          c.target = t > from ? 1 : 0;
+          c.t0 = now + k * (n > 2 ? 70 : 110);
+          c.dur = (i === 0 ? 1050 : n > 2 ? 640 : 920) * Math.max(0.35, Math.abs(c.target - c.q0));
+        });
+        loop();
+      }
+      live.current.at = t;
+      setAt(t);
     },
-    [N],
+    [N, lift, loop],
   );
-  React.useEffect(() => () => clearTimeout(timer.current), []);
 
   /* forward and back, page by page; on a phone, the right page of a
      spread first, then over to the next */
@@ -110,7 +178,7 @@ export function Notebook() {
   }, [N, go]);
   const prev = React.useCallback(() => {
     const { at: a, side: s, narrow: n } = live.current;
-    if (n && a > 0 && s === "r" && a !== 0) return setSide("l");
+    if (n && a > 0 && s === "r") return setSide("l");
     if (a > 0) go(a - 1, "r");
   }, [go]);
 
@@ -122,8 +190,7 @@ export function Notebook() {
       else if (e.key === "Escape") {
         if (live.current.wall) setWall(false);
         else go(0);
-      }
-      else if (e.key === "Home") go(0);
+      } else if (e.key === "Home") go(0);
     };
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
@@ -137,7 +204,7 @@ export function Notebook() {
     if (!el || !matchMedia("(hover: hover) and (pointer: fine)").matches || still()) return;
     const aim = { x: 0, y: 0 };
     const s = { x: 0, y: 0, vx: 0, vy: 0 };
-    let raf = 0;
+    let id = 0;
     let prevT = performance.now();
     const move = (e: PointerEvent) => {
       aim.x = (e.clientX / innerWidth - 0.5) * 2;
@@ -151,43 +218,32 @@ export function Notebook() {
       s.x += s.vx * dt;
       s.y += s.vy * dt;
       el.style.transform = `rotateX(${(-s.y * 3.2).toFixed(2)}deg) rotateY(${(s.x * 4.5).toFixed(2)}deg)`;
-      raf = requestAnimationFrame(tick);
+      id = requestAnimationFrame(tick);
     };
     addEventListener("pointermove", move);
-    raf = requestAnimationFrame(tick);
+    id = requestAnimationFrame(tick);
     return () => {
       removeEventListener("pointermove", move);
-      cancelAnimationFrame(raf);
+      cancelAnimationFrame(id);
     };
   }, []);
 
-  /* taking hold of a page: it follows the pointer round the spine, and on
-     letting go either carries on over or falls back, by where it is and
-     how fast it was going */
-  const book = React.useRef<HTMLDivElement>(null);
-  const els = React.useRef<(HTMLDivElement | null)[]>([]);
-  const drag = React.useRef<{
-    id: number;
-    x0: number;
-    dir: 1 | -1;
-    leaf: number;
-    on: boolean;
-    p: number;
-    v: number;
-    lx: number;
-    lt: number;
-  } | null>(null);
+  /* taking hold of a page: its edge follows the pointer round the spine,
+     and on letting go it either carries on over or falls back, by where
+     it is and how fast it was going */
+  const drag = React.useRef<{ id: number; x0: number; dir: 1 | -1; leaf: number; on: boolean; p: number; v: number; lx: number; lt: number } | null>(null);
   const dragged = React.useRef(false);
 
   const down = (e: React.PointerEvent) => {
-    if (drag.current || e.button !== 0 || moving) return;
+    if (drag.current || e.button !== 0 || still()) return;
     if ((e.target as HTMLElement).closest("a, button, .nb-flap")) return;
     const a = live.current.at;
     const r = book.current!.getBoundingClientRect();
-    const right = e.clientX > r.left + r.width / 2;
-    const dir: 1 | -1 = right ? 1 : -1;
+    const dir: 1 | -1 = e.clientX > r.left + r.width / 2 ? 1 : -1;
     if ((dir === 1 && a >= N) || (dir === -1 && a <= 0)) return;
-    drag.current = { id: e.pointerId, x0: e.clientX, dir, leaf: dir === 1 ? a : a - 1, on: false, p: 0, v: 0, lx: e.clientX, lt: e.timeStamp };
+    const leaf = dir === 1 ? a : a - 1;
+    if (curls.current.has(leaf)) return;
+    drag.current = { id: e.pointerId, x0: e.clientX, dir, leaf, on: false, p: 0, v: 0, lx: e.clientX, lt: e.timeStamp };
     dragged.current = false;
   };
   const moveDrag = (e: React.PointerEvent) => {
@@ -196,49 +252,44 @@ export function Notebook() {
     const dx = e.clientX - d.x0;
     if (!d.on) {
       if (Math.abs(dx) < 8) return;
+      if (!lift(d.leaf, 14)) return void (drag.current = null);
       d.on = true;
       dragged.current = true;
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
       setWall(false);
+      loop();
     }
-    const el = els.current[d.leaf];
-    if (!el) return;
+    const c = curls.current.get(d.leaf);
+    if (!c) return;
     const w = book.current!.getBoundingClientRect().width / 2;
-    d.p = Math.max(0, Math.min(1, (d.dir === 1 ? -dx : dx) / (w * 1.5)));
+    d.p = Math.max(0, Math.min(1, (d.dir === 1 ? -dx : dx) / (w * 1.6)));
     const dt = Math.max(1, e.timeStamp - d.lt);
-    d.v = 0.8 * d.v + 0.2 * ((e.clientX - d.lx) / dt);
+    d.v = 0.75 * d.v + 0.25 * ((e.clientX - d.lx) / dt);
     d.lx = e.clientX;
     d.lt = e.timeStamp;
-    const angle = d.dir === 1 ? -180 * d.p : -180 + 180 * d.p;
-    el.style.transition = "none";
-    el.style.zIndex = String(N + 40);
-    el.style.transform = `rotateY(${angle.toFixed(2)}deg)`;
-    el.style.setProperty("--p", (d.dir === 1 ? d.p : 1 - d.p).toFixed(3));
-    el.dataset.held = "";
+    c.mode = "held";
+    const q = d.dir === 1 ? d.p : 1 - d.p;
+    c.v = (q - c.q) / Math.max(0.008, dt / 1000);
+    c.q = q;
   };
   const up = (e: React.PointerEvent) => {
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
     drag.current = null;
     if (!d.on) return;
-    const el = els.current[d.leaf];
+    const c = curls.current.get(d.leaf);
     /* a flick toward the turn finishes it; a flick back cancels it */
     const flick = d.dir === 1 ? -d.v : d.v;
     const done = flick > 0.35 || (d.p > 0.5 && flick > -0.25);
-    if (el) {
-      const rest = done ? 1 - d.p : d.p;
-      el.style.transition = `transform ${Math.round(260 + rest * 520)}ms cubic-bezier(0.32, 0.72, 0, 1)`;
-      el.style.transform = "";
-      el.style.removeProperty("--p");
-      delete el.dataset.held;
-      window.setTimeout(() => {
-        el.style.transition = "";
-        el.style.zIndex = "";
-      }, 820);
+    if (c) {
+      const w = book.current!.getBoundingClientRect().width / 2;
+      c.mode = "spring";
+      c.v = (-d.v * 1000) / (w * 1.6);
+      c.target = d.dir === 1 ? (done ? 1 : 0) : done ? 0 : 1;
     }
     if (done) {
-      const a = live.current.at;
-      const t = a + d.dir;
+      const t = live.current.at + d.dir;
+      live.current.at = t;
       setWall(false);
       setSide(d.dir === 1 ? "l" : "r");
       setAt(t);
@@ -289,19 +340,6 @@ export function Notebook() {
 
               {leaves.map((leaf, i) => {
                 const turned = i < at;
-                let z = turned ? i + 1 : N - i + 1;
-                let delay = 0;
-                let dir: "fwd" | "back" | undefined;
-                if (moving) {
-                  const lo = Math.min(moving.from, moving.to);
-                  const hi = Math.max(moving.from, moving.to);
-                  if (i >= lo && i < hi) {
-                    const k = moving.to > moving.from ? i - lo : hi - 1 - i;
-                    z = N + 4 + k;
-                    delay = k * RIFFLE;
-                    dir = moving.to > moving.from ? "fwd" : "back";
-                  }
-                }
                 return (
                   <div
                     key={leaf.key}
@@ -311,9 +349,9 @@ export function Notebook() {
                     className="nb-leaf"
                     data-turned={turned || undefined}
                     data-cover={i === 0 || undefined}
-                    data-dir={dir}
+                    data-flying={flying.has(i) || undefined}
                     data-inked={inked.has(i) || undefined}
-                    style={{ zIndex: z, transitionDelay: `${delay}ms`, "--delay": `${delay}ms` } as React.CSSProperties}
+                    style={{ "--z": `${zOf(i, turned)}px` } as React.CSSProperties}
                     onClick={(e) => {
                       if (dragged.current) return void (dragged.current = false);
                       if ((e.target as HTMLElement).closest("a, button, .nb-flap")) return;
@@ -321,17 +359,12 @@ export function Notebook() {
                       else next();
                     }}
                   >
-                    <div className="nb-face nb-front">
-                      {leaf.front}
-                      <span className="nb-shade" />
-                    </div>
-                    <div className="nb-face nb-back">
-                      {leaf.back}
-                      <span className="nb-shade" />
-                    </div>
+                    <div className="nb-face nb-front">{leaf.front}</div>
+                    <div className="nb-face nb-back">{leaf.back}</div>
                   </div>
                 );
               })}
+              <div ref={host} className="nb-curls" />
             </div>
           </div>
         </div>

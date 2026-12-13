@@ -28,8 +28,13 @@ const RPS = 100 / 3 / 60;
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-export function Turntable({ album }: { album: Album }) {
+/* the spring curve the whole playground moves on: quick off the mark, a
+   long soft landing */
+const SPRING = "cubic-bezier(0.16, 1, 0.3, 1)";
+
+export function Turntable({ album, from }: { album: Album; from?: DOMRect | null }) {
   const deck = useDeck(album);
+  const fly = React.useRef<HTMLDivElement>(null);
   const { state } = deck;
   const record = React.useRef<HTMLDivElement>(null);
   const arm = React.useRef<HTMLDivElement>(null);
@@ -98,6 +103,26 @@ export function Turntable({ album }: { album: Album }) {
     return () => removeEventListener("keydown", key);
   }, []);
 
+  /* taken out of its sleeve in the grid, the record travels from there to
+     the platter (its last place, inverted, played forward); once it lands
+     the needle goes down by itself, as a click put it there */
+  React.useLayoutEffect(() => {
+    const el = fly.current;
+    if (!el || !from) return;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let t = 0;
+    if (!still) {
+      const r = el.getBoundingClientRect();
+      const s = from.width / (r.width * 0.94);
+      const dx = from.left + from.width / 2 - (r.left + r.width / 2);
+      const dy = from.top + from.height / 2 - (r.top + r.height / 2);
+      el.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${s})` }, { transform: "none" }], { duration: 800, easing: SPRING, fill: "backwards" });
+    }
+    t = window.setTimeout(() => live.current.deck.play(), still ? 200 : 820);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const track = album.tracks[state.track]!;
   const list = React.useRef<HTMLOListElement>(null);
   React.useEffect(() => {
@@ -115,10 +140,13 @@ export function Turntable({ album }: { album: Album }) {
 
         <div className="tt-platter">
           <div className="tt-mat" />
-          <div ref={record} className="tt-record">
-            <div className="tt-grooves" />
-            <div className="tt-label">
-              <Cover album={album} className="tt-cover" />
+          {/* the record, which flies here from the sleeve it was taken out of */}
+          <div ref={fly} className="tt-fly">
+            <div ref={record} className="tt-record">
+              <div className="tt-grooves" />
+              <div className="tt-label">
+                <Cover album={album} className="tt-cover" />
+              </div>
             </div>
           </div>
           {/* the light on the vinyl, which does not turn */}

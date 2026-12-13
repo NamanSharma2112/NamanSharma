@@ -189,11 +189,11 @@
   height: calc(var(--ph) - var(--u) * 0.8);
   width: calc(var(--pw) + min(var(--n), 12) * 0.5px);
   background: repeating-linear-gradient(90deg, #e2dccd 0 1px, #f6f2e8 1px 2px);
-  transition: width 600ms var(--io);
+  transition: width 600ms var(--io), opacity 160ms ease-out;
 }
 .nb-block-r { left: 50%; border-radius: 0 calc(var(--u) * 2.2) calc(var(--u) * 2.2) 0; }
 .nb-block-l { right: 50%; border-radius: calc(var(--u) * 2.2) 0 0 calc(var(--u) * 2.2); }
-.nb[data-state="closed"] .nb-block-l { opacity: 0; }
+.nb[data-shut] .nb-block-l { opacity: 0; transition-duration: 600ms, 0ms; }
 .nb-under {
   position: absolute;
   left: 50%;

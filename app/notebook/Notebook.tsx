@@ -6,7 +6,7 @@ import { COUNTS, ENTRIES, pad, shot, type Entry } from "./data";
 import { Stamp } from "./Stamp";
 import { Sun } from "./Sun";
 import { makeCurl, step, type Curl } from "./curl";
-import { rustle } from "./sound";
+import { prime, rustle } from "./sound";
 import { FONTS } from "./fonts";
 import "./notebook.css";
 
@@ -78,6 +78,8 @@ export function Notebook() {
     if (flying.size) return;
     setInked((s) => (s.has(at) ? s : new Set(s).add(at)));
   }, [at, flying]);
+
+  React.useEffect(prime, []);
 
   React.useEffect(() => {
     const m = matchMedia("(max-width: 720px)");
@@ -301,6 +303,9 @@ export function Notebook() {
   };
 
   const state = at === 0 ? "closed" : "open";
+  /* the pages on the left are under the cover until it has come all the
+     way over: none of them show while it is still in the air */
+  const shut = at === 0 || flying.has(0);
   const label =
     at === 0
       ? "Naman Sharma — notebook"
@@ -319,7 +324,7 @@ export function Notebook() {
 
   return (
     <Book.Provider value={ctx}>
-      <div className={`nb ${FONTS}`} data-state={state} data-wall={wall || undefined} data-narrow={narrow || undefined} data-side={side}>
+      <div className={`nb ${FONTS}`} data-state={state} data-shut={shut || undefined} data-wall={wall || undefined} data-narrow={narrow || undefined} data-side={side}>
         <Mat />
 
         <Link href="/" className="nb-home" aria-label="Back to the site">

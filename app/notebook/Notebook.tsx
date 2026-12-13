@@ -6,6 +6,7 @@ import { COUNTS, ENTRIES, pad, shot, type Entry } from "./data";
 import { Stamp } from "./Stamp";
 import { Sun } from "./Sun";
 import { makeCurl, step, type Curl } from "./curl";
+import { rustle } from "./sound";
 import { FONTS } from "./fonts";
 import "./notebook.css";
 
@@ -160,6 +161,8 @@ export function Notebook() {
           c.target = t > from ? 1 : 0;
           c.t0 = now + k * (n > 2 ? 70 : 110);
           c.dur = (i === 0 ? 1050 : n > 2 ? 640 : 920) * Math.max(0.35, Math.abs(c.target - c.q0));
+          /* a rustle for each page; a riffle is a run of quieter ones */
+          if (k < 6) rustle(c.dur, k * (n > 2 ? 70 : 110), n > 2 ? 0.6 : i === 0 ? 0.7 : 1);
         });
         loop();
       }
@@ -288,6 +291,7 @@ export function Notebook() {
       c.target = d.dir === 1 ? (done ? 1 : 0) : done ? 0 : 1;
     }
     if (done) {
+      rustle(560, 0, 0.8);
       const t = live.current.at + d.dir;
       live.current.at = t;
       setWall(false);

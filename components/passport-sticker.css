@@ -1,0 +1,210 @@
+/* ══ The notebook's sticker on the front page ═══════════════════════════
+   Sized by one number, --w, the width of the little book; everything else
+   is a fraction of it. */
+
+.pst {
+  --w: 104px;
+  --spring: cubic-bezier(0.16, 1, 0.3, 1);
+  position: fixed;
+  right: clamp(28px, 7vw, 120px);
+  top: 50%;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  translate: 0 -55%;
+  color: var(--body);
+  -webkit-tap-highlight-color: transparent;
+  animation: pst-in 760ms 900ms var(--spring) both;
+}
+/* slapped down: from a little above and turned, onto the page */
+@keyframes pst-in {
+  0% { opacity: 0; transform: translateY(-14px) scale(1.22) rotate(9deg); }
+  55% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+
+/* it is a link, but it is a sticker: no underline */
+.front a.pst,
+.front a.pst:hover { text-decoration: none; color: var(--body); }
+
+/* cut out of a sheet: a white border round the whole shape, and its own
+   shadow on the page */
+.pst-sticker {
+  position: relative;
+  display: block;
+  width: var(--w);
+  height: calc(var(--w) * 1.42);
+  rotate: -7deg;
+  filter:
+    drop-shadow(2.5px 0 0 #f4f1ea) drop-shadow(-2.5px 0 0 #f4f1ea) drop-shadow(0 2.5px 0 #f4f1ea) drop-shadow(0 -2.5px 0 #f4f1ea)
+    drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
+  transition: rotate 420ms var(--spring), scale 420ms var(--spring), translate 420ms var(--spring);
+}
+
+/* a postcard tucked in behind, peeking over the top */
+.pst-card {
+  position: absolute;
+  left: 14%;
+  top: -13%;
+  width: 54%;
+  height: 26%;
+  padding: 4%;
+  box-sizing: border-box;
+  border-radius: 1px;
+  background: #f6f3ea;
+  rotate: -4deg;
+  transition: translate 420ms var(--spring);
+}
+.pst-sky { position: absolute; inset: 9% 7% 45%; background: linear-gradient(#a9c7d9, #dfe8e3 70%, #e9dcc2); }
+.pst-hi {
+  position: absolute;
+  left: 10%;
+  top: 9%;
+  color: #3c3a34;
+  font: italic calc(var(--w) * 0.06) / 1 Georgia, serif;
+  white-space: nowrap;
+}
+
+.pst-book {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 2px calc(var(--w) * 0.06) calc(var(--w) * 0.06) 2px;
+  background: linear-gradient(160deg, #4659c2, #3a4ba6 55%, #2d3c8c);
+  color: #f1efe9;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.pst-grain {
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='l' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='turbulence' baseFrequency='.075' numOctaves='3' seed='7' stitchTiles='stitch' result='t'/%3E%3CfeDiffuseLighting in='t' surfaceScale='2.6' diffuseConstant='1.05' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='225' elevation='48'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23l%29'/%3E%3C/svg%3E") 0 0 / 160px;
+  mix-blend-mode: multiply;
+  opacity: 0.9;
+}
+.pst-spine {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 9%;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.05) 60%, rgba(255, 255, 255, 0.1) 82%, rgba(0, 0, 0, 0.22) 88%, transparent);
+}
+.pst-stitch {
+  position: absolute;
+  inset: 4% 4% 4% 12%;
+  border: 1px dashed rgba(255, 255, 255, 0.3);
+  border-radius: 0 calc(var(--w) * 0.04) calc(var(--w) * 0.04) 0;
+}
+.pst-title {
+  position: absolute;
+  left: 12%;
+  right: 4%;
+  top: 11%;
+  text-align: center;
+  text-transform: uppercase;
+  font: 400 calc(var(--w) * 0.118) / 0.92 var(--nb-display), Impact, sans-serif;
+  color: #f4f1ea;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
+}
+.pst-mark {
+  position: absolute;
+  left: calc(50% + var(--w) * 0.035);
+  top: 54%;
+  width: 46%;
+  translate: -50% -50%;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.45));
+}
+.pst-name {
+  position: absolute;
+  left: 10%;
+  right: 0;
+  bottom: 8%;
+  text-align: center;
+  font: 700 calc(var(--w) * 0.052) / 1 ui-monospace, monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+/* the shadow of a leaf, moving a little, as on the desk */
+.pst-leaves {
+  position: absolute;
+  inset: -30%;
+  background:
+    radial-gradient(18% 9% at 30% 30%, rgba(10, 18, 30, 0.55), transparent 70%),
+    radial-gradient(16% 8% at 46% 40%, rgba(10, 18, 30, 0.45), transparent 70%),
+    radial-gradient(14% 7% at 38% 52%, rgba(10, 18, 30, 0.5), transparent 70%),
+    radial-gradient(20% 9% at 62% 70%, rgba(10, 18, 30, 0.4), transparent 70%),
+    radial-gradient(14% 7% at 74% 58%, rgba(10, 18, 30, 0.45), transparent 70%);
+  filter: blur(3px);
+  mix-blend-mode: multiply;
+  rotate: -28deg;
+  animation: pst-sway 7s ease-in-out infinite alternate;
+}
+@keyframes pst-sway {
+  from { transform: translate(0, 0) rotate(-2deg); }
+  to { transform: translate(5%, -3%) rotate(3deg); }
+}
+
+/* the name tag, poking out from inside the cover */
+.pst-tag {
+  position: absolute;
+  right: -20%;
+  bottom: 9%;
+  display: grid;
+  justify-items: center;
+  width: 52%;
+  padding: 3% 0 0;
+  border-radius: calc(var(--w) * 0.04);
+  background: #f2585f;
+  color: #fff;
+  rotate: -12deg;
+  transition: translate 420ms var(--spring), rotate 420ms var(--spring);
+}
+.pst-tag b { font: 400 calc(var(--w) * 0.085) / 1 var(--nb-display), Impact, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; }
+.pst-tag i {
+  display: block;
+  width: 100%;
+  margin-top: 4%;
+  padding: 4% 0 6%;
+  background: #fbf8f1;
+  color: #1a1a1a;
+  text-align: center;
+  font: normal 700 calc(var(--w) * 0.12) / 1 var(--nb-hand), cursive;
+  border-radius: 0 0 calc(var(--w) * 0.04) calc(var(--w) * 0.04);
+}
+
+.pst-note {
+  font: 600 19px / 1 var(--nb-hand), cursive;
+  rotate: -4deg;
+  white-space: nowrap;
+  transition: color 200ms ease;
+}
+.pst-arrow { display: inline-block; transition: translate 300ms var(--spring); }
+
+@media (hover: hover) and (pointer: fine) {
+  .pst:hover .pst-sticker { rotate: -2deg; scale: 1.05; translate: 0 -4px; }
+  .pst:hover .pst-card { translate: 0 -10%; }
+  .pst:hover .pst-tag { translate: 8% 0; rotate: -6deg; }
+  .pst:hover .pst-note { color: var(--ink); }
+  .pst:hover .pst-arrow { translate: 4px 0; }
+}
+.pst:active .pst-sticker { scale: 0.97; transition-duration: 120ms; }
+.pst:focus-visible { outline: none; }
+.pst:focus-visible .pst-sticker { outline: 1px solid var(--ink); outline-offset: 10px; }
+
+/* on a phone: smaller, up in the corner, clear of the words */
+@media (max-width: 560px) {
+  .pst { --w: 54px; top: 72px; right: 26px; translate: none; gap: 8px; }
+  .pst-note { font-size: 14px; }
+}
+@media (max-height: 520px) {
+  .pst { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pst { animation: pst-fade 300ms 400ms ease both; }
+  .pst-leaves { animation: none; }
+  .pst-sticker, .pst-card, .pst-tag, .pst-arrow { transition: none; }
+}
+@keyframes pst-fade {
+  from { opacity: 0; }
+}

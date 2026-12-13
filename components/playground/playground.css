@@ -50,195 +50,297 @@
 }
 
 /* ── the crates ───────────────────────────────────────────────────────── */
+/* moulded plastic boxes, built of real faces in 3D: four walls with a
+   handle and rows of holes, and a floor. The light comes from above, so
+   the front catches it at its top edge and the sides fall into shade. */
 .crates {
+  --spring: cubic-bezier(0.16, 1, 0.3, 1);
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 40px 32px;
+  gap: 24px 32px;
 }
-.crates > li { animation: pg-in 620ms calc(var(--i) * 80ms + 60ms) var(--ease) both; }
+.crates > li {
+  --shade: color-mix(in oklab, var(--base), black 42%);
+  --side: color-mix(in oklab, var(--base), black 58%);
+  --floor: color-mix(in oklab, var(--base), black 74%);
+  --light: color-mix(in oklab, var(--base) 35%, #ffffff60);
+  animation: pg-fade 800ms calc(var(--i, 0) * 90ms) var(--spring) both;
+}
+.crates > li:nth-child(2) { --i: 1; }
+.crates > li:nth-child(3) { --i: 2; }
+@keyframes pg-fade {
+  from { opacity: 0; translate: 0 10%; }
+}
 
 .crate {
   all: unset;
   display: grid;
+  justify-items: center;
   width: 100%;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  transition: opacity 800ms var(--spring), scale 800ms var(--spring);
 }
 .crate:disabled { cursor: default; }
-.crate:focus-visible .crate-box { outline: 1px solid var(--ink); outline-offset: 6px; border-radius: 6px; }
+.crate:focus-visible .crate-stage { outline: 1px solid var(--ink); outline-offset: 4px; border-radius: 10px; }
+/* the others fall back when one is picked up */
+.crates > li[data-dim] .crate { opacity: 0; scale: 0.8; pointer-events: none; }
+.crates[data-picking] .crate { pointer-events: none; }
 
-.crate-box {
+.crate-stage {
+  --size: clamp(46px, 6.6vw, 84px);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: calc(var(--size) * 4.1);
+  perspective: 1100px;
+}
+/* its shadow on the floor, softer the higher it is lifted */
+.crate-stage::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  width: calc(var(--size) * 3.4);
+  height: calc(var(--size) * 0.7);
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.6), transparent);
+  transition: opacity 500ms var(--spring), scale 500ms var(--spring);
+}
+.crate-tilt {
+  display: block;
+  transform-style: preserve-3d;
+  transform: rotateX(-20deg) rotateY(37deg);
+  transition: transform 500ms var(--spring);
+}
+.c3 {
+  --w: calc(var(--size) * 2.35);
+  --h: calc(var(--size) * 2);
+  --d: calc(var(--size) * 2);
   position: relative;
   display: block;
-  aspect-ratio: 1.12;
-  transition: transform 420ms var(--ease);
+  width: var(--w);
+  height: var(--h);
+  transform-style: preserve-3d;
+  translate: 0 14%;
+  transition: translate 500ms var(--spring);
 }
-/* the inside of the back wall, behind what is in it */
-.crate-box::before {
-  content: "";
+.c3-box,
+.c3-load { position: absolute; inset: 0; transform-style: preserve-3d; }
+.c3-face {
   position: absolute;
-  inset: 22% 2% 3%;
-  border-radius: 6px 6px 4px 4px;
-  background: linear-gradient(color-mix(in oklab, var(--crate), black 52%), color-mix(in oklab, var(--crate), black 72%));
+  left: 50%;
+  top: 50%;
+  width: var(--w);
+  height: var(--h);
+  margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
+  border-radius: 6px;
+  transition: opacity 700ms ease 100ms, translate 700ms ease 100ms;
 }
-/* its shadow on the floor */
-.crate-box::after {
-  content: "";
-  position: absolute;
-  left: 4%;
-  right: 4%;
-  bottom: -7%;
-  height: 10%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent);
-  z-index: -1;
-  transition: transform 420ms var(--ease), opacity 420ms var(--ease);
+.c3-front {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.22), transparent 14%),
+    linear-gradient(color-mix(in oklab, var(--base), white 8%), var(--shade));
+  box-shadow: inset 0 2px 0 var(--light), inset 0 -4px 0 rgba(0, 0, 0, 0.18);
+  transform: translateZ(calc(var(--d) / 2));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 235 200' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0H235V200H0ZM94.0 22H141.0A10.0 10.0 0 0 1 141.0 42H94.0A10.0 10.0 0 0 1 94.0 22ZM23.0 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM23.0 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM23.0 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM23.0 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM44.9 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM44.9 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM44.9 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM44.9 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM66.8 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM66.8 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM66.8 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM66.8 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM88.6 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM88.6 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM88.6 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM88.6 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM110.5 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM110.5 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM110.5 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM110.5 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM132.4 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM132.4 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM132.4 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM132.4 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM154.2 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM154.2 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM154.2 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM154.2 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM176.1 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM176.1 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM176.1 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM176.1 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM198.0 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM198.0 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM198.0 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM198.0 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 235 200' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0H235V200H0ZM94.0 22H141.0A10.0 10.0 0 0 1 141.0 42H94.0A10.0 10.0 0 0 1 94.0 22ZM23.0 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM23.0 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM23.0 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM23.0 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM44.9 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM44.9 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM44.9 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM44.9 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM66.8 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM66.8 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM66.8 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM66.8 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM88.6 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM88.6 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM88.6 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM88.6 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM110.5 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM110.5 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM110.5 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM110.5 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM132.4 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM132.4 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM132.4 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM132.4 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM154.2 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM154.2 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM154.2 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM154.2 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM176.1 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM176.1 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM176.1 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM176.1 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM198.0 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM198.0 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM198.0 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM198.0 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
+.c3-back {
+  background: linear-gradient(var(--shade), var(--side));
+  transform: translateZ(calc(var(--d) / -2)) rotateY(180deg);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 235 200' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0H235V200H0ZM94.0 22H141.0A10.0 10.0 0 0 1 141.0 42H94.0A10.0 10.0 0 0 1 94.0 22ZM23.0 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM23.0 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM23.0 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM23.0 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM44.9 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM44.9 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM44.9 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM44.9 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM66.8 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM66.8 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM66.8 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM66.8 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM88.6 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM88.6 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM88.6 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM88.6 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM110.5 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM110.5 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM110.5 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM110.5 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM132.4 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM132.4 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM132.4 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM132.4 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM154.2 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM154.2 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM154.2 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM154.2 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM176.1 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM176.1 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM176.1 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM176.1 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM198.0 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM198.0 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM198.0 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM198.0 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 235 200' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0H235V200H0ZM94.0 22H141.0A10.0 10.0 0 0 1 141.0 42H94.0A10.0 10.0 0 0 1 94.0 22ZM23.0 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM23.0 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM23.0 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM23.0 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM44.9 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM44.9 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM44.9 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM44.9 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM66.8 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM66.8 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM66.8 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM66.8 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM88.6 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM88.6 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM88.6 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM88.6 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM110.5 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM110.5 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM110.5 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM110.5 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM132.4 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM132.4 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM132.4 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM132.4 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM154.2 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM154.2 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM154.2 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM154.2 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM176.1 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM176.1 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM176.1 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM176.1 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM198.0 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM198.0 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM198.0 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM198.0 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+.c3-side {
+  width: var(--d);
+  margin-left: calc(var(--d) / -2);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0H200V200H0ZM82.0 22H118.0A10.0 10.0 0 0 1 118.0 42H82.0A10.0 10.0 0 0 1 82.0 22ZM23.0 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM23.0 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM23.0 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM23.0 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM46.3 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM46.3 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM46.3 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM46.3 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM69.7 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM69.7 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM69.7 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM69.7 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM93.0 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM93.0 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM93.0 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM93.0 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM116.3 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM116.3 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM116.3 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM116.3 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM139.7 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM139.7 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM139.7 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM139.7 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM163.0 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM163.0 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM163.0 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM163.0 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0H200V200H0ZM82.0 22H118.0A10.0 10.0 0 0 1 118.0 42H82.0A10.0 10.0 0 0 1 82.0 22ZM23.0 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM23.0 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM23.0 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM23.0 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM46.3 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM46.3 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM46.3 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM46.3 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM69.7 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM69.7 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM69.7 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM69.7 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM93.0 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM93.0 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM93.0 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM93.0 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM116.3 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM116.3 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM116.3 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM116.3 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM139.7 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM139.7 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM139.7 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM139.7 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM163.0 82.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM163.0 111.3a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM163.0 140.7a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM163.0 170.0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+.c3-left {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.1), transparent 14%),
+    linear-gradient(var(--shade), var(--side));
+  transform: rotateY(-90deg) translateZ(calc(var(--w) / 2));
+}
+.c3-right {
+  background: linear-gradient(color-mix(in oklab, var(--base), black 20%), var(--shade));
+  transform: rotateY(90deg) translateZ(calc(var(--w) / 2));
+}
+.c3-bottom {
+  height: var(--d);
+  margin-top: calc(var(--d) / -2);
+  background: var(--floor);
+  transform: rotateX(-90deg) translateZ(calc(var(--h) / 2));
+}
+/* the inside: the same walls a hair in and darker, so they have a
+   thickness and the inside reads as the inside */
+.c3-inner { transform: scale3d(0.965, 0.985, 0.95); }
+.c3-inner .c3-face { background: linear-gradient(var(--side), var(--floor)); box-shadow: none; }
+.c3-inner .c3-bottom { background: color-mix(in oklab, var(--base), black 80%); }
 
-.crate-load { position: absolute; inset: 0; }
-.crate-sleeve,
-.crate-print {
+/* what is in it: sleeves standing in a row from the back to the front,
+   leaning back a little, the front one peeking over the rim */
+.c3-item {
+  --z: calc(var(--d) * -0.42 + var(--d) * 0.84 * (var(--k) + 0.5) / var(--n));
   position: absolute;
-  bottom: 8%;
-  left: calc(10% + var(--k) * 4.5%);
-  width: 62%;
+  left: 50%;
+  bottom: 5%;
+  width: calc(var(--w) * 0.88);
   aspect-ratio: 1;
+  margin-left: calc(var(--w) * -0.44);
+  transform-origin: 50% 100%;
+  transform: translateZ(var(--z));
+  rotate: x 10deg;
+  translate: 0 0;
+  transition: translate 300ms ease-in, rotate 300ms ease-in, opacity 400ms ease;
+}
+.c3-item > * {
+  display: block;
+  width: 100%;
+  height: 100%;
   border-radius: 3px;
   overflow: hidden;
-  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.45);
-  transform: translateY(calc(var(--k) * 3%)) rotate(calc((var(--k) - 2) * 2.2deg));
-  transition: transform 520ms var(--ease);
-  transition-delay: calc(var(--k) * 30ms);
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.12), 0 -6px 14px rgba(0, 0, 0, 0.35);
 }
-/* prints stand on end, like polaroids filed in a box */
-.crate-print {
-  bottom: 16%;
-  width: 44%;
-  aspect-ratio: 0.84;
-  padding: 3% 3% 0;
-  background: #ebe7df;
-  border-radius: 2px;
-  left: calc(10% + var(--k) * 12%);
-  transform: translateY(calc(var(--k) * 4%)) rotate(calc((var(--k) - 1.5) * 4deg));
-}
-.crate-print .crate-art { height: 76%; }
-.crate-art { display: block; width: 100%; height: 100%; object-fit: cover; }
-
-/* the front: moulded plastic with a grid of holes and a handle, through
-   which the records inside show */
-.crate-front {
-  position: absolute;
-  inset: 38% 0 0;
-  border-radius: 7px 7px 6px 6px;
+.c3-art { display: block; width: 100%; height: 100%; object-fit: cover; }
+.c3-filler {
   background:
-    linear-gradient(rgba(255, 255, 255, 0.16), transparent 18%),
-    linear-gradient(color-mix(in oklab, var(--crate), white 6%), color-mix(in oklab, var(--crate), black 28%));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 -3px 0 rgba(0, 0, 0, 0.2);
-  -webkit-mask:
-    linear-gradient(#000 0 0) top / 100% 25% no-repeat,
-    linear-gradient(#000 0 0) bottom / 100% 12% no-repeat,
-    linear-gradient(#000 0 0) left / 9% 100% no-repeat,
-    linear-gradient(#000 0 0) right / 9% 100% no-repeat,
-    radial-gradient(closest-side, transparent 70%, #000 76%) 0 0 / 10% 12.5% repeat;
-  mask:
-    linear-gradient(#000 0 0) top / 100% 25% no-repeat,
-    linear-gradient(#000 0 0) bottom / 100% 12% no-repeat,
-    linear-gradient(#000 0 0) left / 9% 100% no-repeat,
-    linear-gradient(#000 0 0) right / 9% 100% no-repeat,
-    radial-gradient(closest-side, transparent 70%, #000 76%) 0 0 / 10% 12.5% repeat;
+    linear-gradient(rgba(255, 255, 255, 0.12), transparent 30%),
+    hsl(var(--fh) 22% calc(var(--fl) * 1%));
 }
-/* the handle */
-.crate-front::after {
-  content: "";
-  position: absolute;
-  left: 36%;
-  right: 36%;
-  top: 6%;
-  height: 10%;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--crate), black 70%);
-  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.18);
-}
+/* prints: square polaroids with a white border */
+.c3-print { padding: 5% 5% 16%; background: #ebe7df; }
+.c3-print .c3-art { border-radius: 1px; }
 
-/* kept for later: a sheet over it */
-.crate-tarp {
+/* kept for later: a sheet tied over the top */
+.c3-tarp {
   position: absolute;
-  left: 4%;
-  right: 4%;
-  top: 24%;
-  bottom: 30%;
-  border-radius: 10px 10px 4px 4px;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--w) * 1.04);
+  height: calc(var(--d) * 1.04);
+  margin: calc(var(--d) * -0.52) 0 0 calc(var(--w) * -0.52);
+  border-radius: 8px;
   background:
-    repeating-linear-gradient(100deg, rgba(255, 255, 255, 0.04) 0 2px, transparent 2px 9px),
-    linear-gradient(#2a2a2a, #191919);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    repeating-linear-gradient(100deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 11px),
+    radial-gradient(60% 60% at 40% 40%, #383838, #1b1b1b);
+  transform: translateY(calc(var(--h) * -0.5)) rotateX(90deg);
 }
 
-.crate-name { margin-top: 22px; color: var(--ink); font-weight: 500; }
-.crate-count { color: var(--quiet); font-size: 14px; }
-.crate:disabled :is(.crate-box) { filter: saturate(0.35) brightness(0.7); }
+.crate-name { margin-top: 4px; color: var(--ink); font-weight: 500; }
+.crate-count { color: color-mix(in oklab, var(--base), white 30%); font-size: 14px; }
 .crate:disabled .crate-name { color: var(--body); }
+.crate:disabled .crate-count { color: var(--quiet); }
 
-@media (hover: hover) {
-  .crate:not(:disabled):hover .crate-box { transform: translateY(-6px); }
-  .crate:not(:disabled):hover .crate-box::after { transform: scale(0.92); opacity: 0.7; }
-  .crate:not(:disabled):hover .crate-sleeve { transform: translateY(calc(var(--k) * 3% - 18%)) rotate(calc((var(--k) - 2) * 3.4deg)); }
-  .crate:not(:disabled):hover .crate-print { transform: translateY(calc(var(--k) * 4% - 16%)) rotate(calc((var(--k) - 1.5) * 6deg)); }
+@media (hover: hover) and (pointer: fine) {
+  .crate:not(:disabled):hover .c3 { translate: 0 calc(14% - 10px); }
+  .crate:not(:disabled):hover .crate-stage::after { scale: 0.9; opacity: 0.7; }
+  .crate:not(:disabled):hover .c3-item { translate: 0 -9%; transition: translate 420ms var(--spring) calc(var(--k) * 14ms); }
 }
-.crate:not(:disabled):active .crate-box { transform: translateY(-2px) scale(0.985); transition-duration: 120ms; }
+.crate:not(:disabled):active .c3 { translate: 0 calc(14% - 4px); scale: 0.985; transition-duration: 120ms; }
+
+/* picked up: the walls drop away and what was in it rises and stands up
+   straight, the front one highest, before it flies off to the grid */
+.crates > li[data-picked] .c3-face { opacity: 0; translate: 0 40dvh; }
+.crates > li[data-picked] .crate-stage::after { opacity: 0; }
+.crates > li[data-picked] .c3-item {
+  translate: 0 calc(-45% - var(--k) * 6px);
+  rotate: none;
+  transition: translate 420ms var(--spring), rotate 420ms var(--spring), opacity 300ms ease;
+}
+.crates > li[data-picked] .c3-item:not([data-flip]) { opacity: 0; }
+.crates > li[data-picked] :is(.crate-name, .crate-count) { opacity: 0; transition: opacity 200ms ease; }
 
 /* ── the sleeves ──────────────────────────────────────────────────────── */
+/* each sleeve is a door: point at it and it swings open toward you, the
+   record sliding out from behind it, and the others dim */
 .sleeves {
+  --spring: cubic-bezier(0.16, 1, 0.3, 1);
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 36px 28px;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 40px 36px;
 }
-.sleeves > li { animation: pg-in 560ms calc(var(--i) * 45ms) var(--ease) both; }
+.sleeves > li { transition: opacity 250ms ease; }
+.sleeves:not([data-flown]) > li { animation: pg-fade 800ms calc(var(--i) * 40ms) var(--spring) both; }
+.sleeves[data-flown] :is(.sleeve-title, .sleeve-artist) { animation: pg-in 520ms calc(420ms + var(--i) * 30ms) var(--ease) both; }
+
 .sleeve {
   all: unset;
   position: relative;
   display: block;
   width: 100%;
   aspect-ratio: 1;
+  perspective: 800px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+}
+.sleeve-rec {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition: translate 300ms var(--ease);
+}
+.sleeve-disc {
+  position: relative;
+  width: 78%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid hsl(var(--hue) 60% 50% / 0.5);
+  background:
+    linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.09) 48%, transparent 58%),
+    linear-gradient(295deg, transparent 38%, rgba(255, 255, 255, 0.06) 48%, transparent 58%),
+    repeating-radial-gradient(circle, #0009 0 1px, transparent 1px 5px),
+    #0b0b0b;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+}
+.sleeve-label {
+  position: absolute;
+  inset: 30%;
+  border-radius: 50%;
+  overflow: hidden;
+  animation: sleeve-spin 3s linear infinite paused;
+}
+.sleeve-label-art { display: block; width: 100%; height: 100%; object-fit: cover; }
+@keyframes sleeve-spin {
+  to { rotate: 1turn; }
 }
 .sleeve-art {
   position: relative;
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 4px;
   object-fit: cover;
-  box-shadow:
-    0 0 0 2px hsl(var(--hue) 70% 58% / 0.55),
-    0 14px 30px -12px hsl(var(--hue) 70% 30% / 0.8),
-    0 2px 6px rgba(0, 0, 0, 0.4);
-  transition: transform 420ms var(--ease), box-shadow 420ms var(--ease);
+  box-sizing: border-box;
+  border-radius: 0.2rem 0.5rem 0.5rem 0.2rem;
+  outline: 2px solid hsl(var(--hue) 55% 22%);
+  border: 1px solid hsl(var(--hue) 60% 72% / 0.6);
+  box-shadow: 0 16px 30px -14px hsl(var(--hue) 70% 20% / 0.9), 0 2px 6px rgba(0, 0, 0, 0.4);
+  transform-origin: 0 50%;
+  transition: transform 250ms ease;
 }
-/* the record, slid half out of its sleeve when you point at it */
-.sleeve-disc {
-  position: absolute;
-  inset: 4%;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle, hsl(var(--hue) 70% 58%) 0 15%, #0c0c0c 15.5% 17%, transparent 17.5%),
-    repeating-radial-gradient(circle, #121212 0 1px, #1b1b1b 1px 2.5px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
-  transition: transform 520ms var(--ease);
+.sleeve:focus-visible .sleeve-art { outline-color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  .sleeves:not([data-has-open]) > li:has(.sleeve:hover) .sleeve-art { transform: rotateY(-35deg); }
+  .sleeves:not([data-has-open]) > li:has(.sleeve:hover) .sleeve-rec { translate: 40% 0; }
+  .sleeves:not([data-has-open]) > li:has(.sleeve:hover) .sleeve-label { animation-play-state: running; }
+  .sleeves:not([data-has-open]):has(.sleeve:hover) > li:not(:has(.sleeve:hover)) { opacity: 0.5; }
 }
-.sleeve:focus-visible .sleeve-art { outline: 1px solid var(--ink); outline-offset: 5px; }
-@media (hover: hover) {
-  .sleeve:hover .sleeve-disc { transform: translateX(28%) rotate(40deg); }
-  .sleeve:hover .sleeve-art { transform: translateX(-4%); box-shadow: 0 0 0 2px hsl(var(--hue) 75% 64%), 0 18px 34px -12px hsl(var(--hue) 70% 34% / 0.9), 0 2px 6px rgba(0, 0, 0, 0.4); }
-}
-.sleeve:active .sleeve-art { transform: scale(0.98); transition-duration: 120ms; }
+/* taken: the sleeve swings all the way open and everything else goes */
+.sleeves > li[data-open] .sleeve-art { transform: rotateY(-90deg); }
+.sleeves > li[data-open] .sleeve-rec { translate: 0 0; }
+.sleeves > li[data-open] :is(.sleeve-title, .sleeve-artist) { opacity: 0; transition: opacity 200ms ease; }
+.sleeves[data-has-open] > li:not([data-open]) { opacity: 0; }
 .sleeve-title { margin: 14px 0 0; color: var(--ink); font-weight: 500; }
 .sleeve-artist { margin: 0; color: var(--quiet); font-size: 14px; }
 
@@ -266,12 +368,13 @@
     0 40px 80px -30px rgba(0, 0, 0, 0.8),
     0 20px 40px -20px hsl(var(--hue) 60% 20% / 0.6);
   transition: filter 600ms var(--ease);
-  animation: tt-rise 720ms var(--ease) both;
+  animation: tt-rise 360ms ease-out both;
   container-type: inline-size;
 }
 .tt:not([data-on]) { filter: saturate(0.7) brightness(0.82); }
+/* it fades up where it stands while the record flies over to it */
 @keyframes tt-rise {
-  from { opacity: 0; transform: translateY(28px) scale(0.98); }
+  from { opacity: 0; }
 }
 
 .tt-plate {
@@ -303,11 +406,8 @@
   border-radius: 50%;
   background: radial-gradient(circle, #333 0 60%, #1d1d1d 68%, #3a3a3a 70%, #151515 72%);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-  animation: tt-platter 820ms 120ms var(--ease) both;
 }
-@keyframes tt-platter {
-  from { opacity: 0; scale: 0.92; }
-}
+.tt-fly { position: absolute; inset: 0; will-change: transform; }
 .tt-mat { position: absolute; inset: 2%; border-radius: 50%; background: #121212; }
 .tt-record {
   position: absolute;
@@ -482,7 +582,7 @@
 .tt-speed[data-fast] .tt-speed-thumb { left: calc(100% - 2px); translate: -100% 0; }
 
 /* ── beside it: the album, its tracks, what is playing ────────────────── */
-.deck-side { min-width: 0; animation: pg-in 620ms 160ms var(--ease) both; }
+.deck-side { min-width: 0; animation: pg-in 620ms 480ms var(--ease) both; }
 .deck-artist {
   margin: 0;
   color: var(--quiet);
@@ -710,7 +810,8 @@
   .deck { grid-template-columns: 1fr; gap: 32px; }
 }
 @media (max-width: 640px) {
-  .crates { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; }
+  .crates { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+  .crate-stage { --size: clamp(40px, 11vw, 60px); }
   .sleeves { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; }
   .prints { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
   .print { padding: 6px 6px 0; }

@@ -6,7 +6,7 @@ import { FRAMES, PROJECTS } from "@/lib/work-frames";
    only things added are a stamp for each project (a hue and a motif) and
    the counts, which are counted, not made up. */
 
-export type Motif = "cube" | "curve" | "ghost" | "bars" | "drop" | "spring" | "nib" | "ring";
+export type Motif = "cube" | "curve" | "ghost" | "bars" | "drop" | "spring" | "keys" | "sticker" | "nib" | "ring";
 
 export type Entry = {
   n: number;
@@ -28,6 +28,8 @@ const LOOK: Record<string, { hue: number; motif: Motif }> = {
   ChurnRate: { hue: 6, motif: "bars" },
   CrudeIQ: { hue: 36, motif: "drop" },
   "Easing Lab": { hue: 322, motif: "spring" },
+  Platen: { hue: 100, motif: "keys" },
+  Peelpop: { hue: 240, motif: "sticker" },
   Writing: { hue: 48, motif: "nib" },
   "This site": { hue: 196, motif: "ring" },
 };

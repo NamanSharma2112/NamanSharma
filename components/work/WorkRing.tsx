@@ -30,7 +30,7 @@ import { BLUR } from "@/lib/work-blur";
    shot to glide it to the middle; Close, or Escape, rolls the strip back
    up into the ring. The shots
    move one after another outward from the one pressed, so the change
-   reads as one motion travelling, not thirty things moving at once.
+   reads as one motion travelling, not dozens of things moving at once.
 
    ── ONE ELEMENT PER SHOT, ONE POSE EACH ───────────────────────────────
    A shot is never two things — a thumbnail here and a picture there —

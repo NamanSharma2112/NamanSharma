@@ -1,8 +1,8 @@
 /* ══ The ring's first light ═════════════════════════════════════════════
    For every shot, a picture of it 24 pixels wide, blurred, as a data URL:
-   drawn behind the thumbnail from the first frame, so the ring is thirty
+   drawn behind the thumbnail from the first frame, so the ring is a ring of
    small colours the moment it appears and sharpens as the thumbnails
-   arrive, rather than thirty dark boxes until they do. A few hundred
+   arrive, rather than dark boxes until they do. A few hundred
    bytes each. Made from the thumbnails with ffmpeg (scale to 24x15, a
    touch of blur, WebP at quality 45); make it again when they change. */
 export const BLUR: Record<string, string> = {
@@ -36,4 +36,11 @@ export const BLUR: Record<string, string> = {
   "oil-forecast": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADQAgCdASoYAA8APt1apkyopSOiMAgBEBuJaQAAifQAAP7w5QoOr9UuqKRMKZbmCw9KhndSqRgQAA==",
   "oil-production": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAACwAwCdASoYAA8APt1apkyopSOiMAgBEBuJZwC7ACHe8jCnKE8jFAD+8dY5/FjX1CUAwiCO0hWwjAys/Utlbiw0HSC2rSyn/Z8AAA==",
   "oil-supply": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAAAwAwCdASoYAA8APt1cpkyopSOiMAgBEBuJaQAAetCxUcrAAP7wvFYpnI3SKXVW/RvJytTQbyKpKAAA",
+  "platen-desk": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADQAwCdASoYAA8APt1ep00opSOiMAgBEBuJZQC7ACHfQhoteIIJwoAA/ucVbUKoVjy5jA53ocRlE0ZzC7muPNwZkq8fb8WcsAA=",
+  "platen-night": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAAAwAwCdASoYAA8APt1cp0yopSOiMAgBEBuJZQAAetHDAcDYAP7vp+3u3g3fA20tMdlpU1JeWjQ7AqNuHYAAAA==",
+  "platen-desk-settings": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAAAQBACdASoYAA8APt1cpkyopSOiMAgBEBuJZQABHuk9SUBny98RTQe0AAD+/LBa7ZZgdqwpV8ui/Cnb/1oqQEIzPqjov3kEJg68G+eYG2JPi8mP7rVDuX/5AN+ZOe5mBQMAAA==",
+  "peel-home": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAAAQBACdASoYAA8APt1apkyopSOiMAgBEBuJbACdMoRwACm0j2pli0FVQAD+FAiMzH5Po1JyFrl09q3GGmpG5bh/8RN25TIDCkJ5jOT/KjSAX6hdRQ36r0ol8Q3OgabduLWHZpyum38X+Wrt+VgLn5augAA=",
+  "peel-characters": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAAAwBACdASoYAA8APt1cpkyopSOiMAgBEBuJZACdMoMh1EmjdCGpHC/XBigA/tUXoL1xcHIjdJ8BPhTtOvE4nX4qKn5/jGxP0wzBh+xET4/Wy0T8Z4NIPi2hADT0mTYasP18aFvdIHRKAEfMxN6dzzNq5AAAAA==",
+  "peel-name": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAABwBACdASoYAA8APt1cp0yopSOiMAgBEBuJQBOkCbk/wHvCefLdWI0UFT/zoAD+xgafchCPBba168ujt7MqsFhj4ftu7/xFRtR4iNcT9wDkJwfW33Nq42xawTINZpy+XX9u2A/QM0IBxTpOkE+yMX/8AAA=",
+  "peel-library": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAADQAwCdASoYAA8APt1cpkyopSOiMAgBEBuJbACdACFpDrNvaO5DXigA/Zl1eBKbtcJNp0/Wi/n485kWTKCa7K2WI57GSuQwj/4I7P4r/LLMFjYlngehZ1bW3zz49gpf+i2rP58h63IUAAAA",
 };

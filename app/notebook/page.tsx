@@ -3,7 +3,7 @@ import { Notebook } from "./Notebook";
 
 export const metadata: Metadata = {
   title: "Notebook — Naman Sharma",
-  description: "The work as a passport: eight projects, thirty screens, stamped and kept.",
+  description: "The work as a passport: every project, every screen, stamped and kept.",
 };
 
 export default function NotebookPage() {

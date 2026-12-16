@@ -40,6 +40,13 @@ export const FRAMES: Frame[] = [
   { id: "ease-compare", project: "Easing Lab", title: "Compare curves", href: "https://easing-nine.vercel.app/" },
   { id: "ease-dialog", project: "Easing Lab", title: "Dialog, three ways", href: "https://easing-nine.vercel.app/" },
   { id: "ease-tune", project: "Easing Lab", title: "Tune a spring", href: "https://easing-nine.vercel.app/" },
+  { id: "platen-desk", project: "Platen", title: "Notes on a moving carriage", href: "https://typewriter-plum.vercel.app/" },
+  { id: "platen-night", project: "Platen", title: "Midnight study", href: "https://typewriter-plum.vercel.app/" },
+  { id: "platen-desk-settings", project: "Platen", title: "The desk: scenes, paper, ink", href: "https://typewriter-plum.vercel.app/" },
+  { id: "peel-home", project: "Peelpop", title: "Stickers that feel alive", href: "https://stickers-two-theta.vercel.app/" },
+  { id: "peel-characters", project: "Peelpop", title: "Every sticker a character", href: "https://stickers-two-theta.vercel.app/" },
+  { id: "peel-name", project: "Peelpop", title: "Make one from a name", href: "https://stickers-two-theta.vercel.app/#playground" },
+  { id: "peel-library", project: "Peelpop", title: "The sticker library", href: "https://stickers-two-theta.vercel.app/library.html" },
   { id: "write-index", project: "Writing", title: "Notes and essays", href: "/blog" },
   { id: "write-taste", project: "Writing", title: "Developing taste", href: "/blog/developing-taste" },
   { id: "write-rls", project: "Writing", title: "Postgres row-level security", href: "/blog/postgresql-row-level-security" },
@@ -93,6 +100,20 @@ export const PROJECTS: Record<string, ProjectInfo> = {
     about:
       "A bench for motion. Easing curves and springs side by side on the same animation, so you can see which one feels right, and what each does when you interrupt it halfway.",
     href: "https://easing-nine.vercel.app/",
+  },
+  Platen: {
+    name: "Platen",
+    role: ["Concept", "Design", "Development"],
+    about:
+      "A quiet desk to write on. Notes go onto a sheet riding a moving carriage, with the sound of a real machine, from a heavy office manual to an electric golfball, under scenes from a morning meadow to a midnight study, with papers, inks and a writing sprint.",
+    href: "https://typewriter-plum.vercel.app/",
+  },
+  Peelpop: {
+    name: "Peelpop",
+    role: ["Concept", "Design", "Development"],
+    about:
+      "Stickers that feel alive: any string becomes an SVG sticker that blinks, watches your cursor, squishes when pressed and peels right off the page. Spring physics, zero dependencies, about 20 KB, as a web component, for React or in plain JavaScript.",
+    href: "https://stickers-two-theta.vercel.app/",
   },
   Writing: {
     name: "Writing",

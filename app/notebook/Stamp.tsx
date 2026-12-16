@@ -78,6 +78,36 @@ function MotifArt({ motif, ink, light }: { motif: Motif; ink: string; light: str
           <rect x="34" y="78" width="32" height="10" rx="3" fill={ink} stroke="none" />
         </g>
       );
+    case "keys":
+      /* a typewriter: the sheet in the platen, the carriage, two rows of keys */
+      return (
+        <g>
+          <rect x="28" y="8" width="44" height="34" rx="1.5" fill={light} />
+          <path d="M35 18h28M35 25h22M35 32h14" stroke={ink} strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+          <rect x="12" y="40" width="76" height="8" rx="4" fill={ink} />
+          <rect x="16" y="52" width="68" height="36" rx="5" fill={ink} opacity="0.75" />
+          {[22, 36, 50, 64, 78].map((x) => (
+            <circle key={x} cx={x} cy="63" r="5" fill={light} />
+          ))}
+          {[29, 43, 57, 71].map((x) => (
+            <circle key={x} cx={x} cy="78" r="5" fill={light} />
+          ))}
+        </g>
+      );
+    case "sticker":
+      /* a die-cut blob with a face, one corner lifting off */
+      return (
+        <g>
+          <path d="M50 12c23 0 38 15 38 36S74 86 50 86 12 71 12 50 27 12 50 12Z" fill={light} />
+          <path d="M50 19c19 0 31 12 31 29S69 79 50 79 19 67 19 50 31 19 50 19Z" fill={ink} />
+          <circle cx="40" cy="45" r="6.5" fill={light} />
+          <circle cx="60" cy="45" r="6.5" fill={light} />
+          <circle cx="41.5" cy="46" r="3" fill={ink} />
+          <circle cx="61.5" cy="46" r="3" fill={ink} />
+          <path d="M42 60q8 7 16 0" stroke={light} strokeWidth="3.5" fill="none" strokeLinecap="round" />
+          <path d="M66 82 84 66c-2 9-7 15-18 16Z" fill="#fff" opacity="0.92" />
+        </g>
+      );
     case "nib":
       return (
         <g>

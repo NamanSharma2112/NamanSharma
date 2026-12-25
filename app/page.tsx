@@ -4,6 +4,7 @@ import { Chapters } from "@/components/chapters/Chapters";
 import { ContactCta, Mark, Socials } from "@/components/chapters/Pieces";
 import { Signature } from "@/components/chapters/Signature";
 import { PassportSticker } from "@/components/PassportSticker";
+import { Snow } from "@/components/snow/Snow";
 import "@/components/chapters/chapters.css";
 
 export const metadata: Metadata = {
@@ -75,6 +76,7 @@ export default function Home() {
         <Socials />
       </div>
       <PassportSticker />
+      <Snow />
     </div>
   );
 }

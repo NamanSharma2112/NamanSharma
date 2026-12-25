@@ -111,12 +111,24 @@ export function Mark({ sleeping = false }: { sleeping?: boolean }) {
         return "hello";
       });
     };
+    /* someone built a snowman in the snow along the bottom */
+    const snowman = () => {
+      window.clearTimeout(t);
+      setMood("party");
+      setLine("a snowman! ☃");
+      t = window.setTimeout(() => {
+        show("idle");
+        next();
+      }, 3600);
+    };
     addEventListener("pointermove", stir, { passive: true });
     addEventListener("keydown", stir);
+    addEventListener("snow:snowman", snowman);
     return () => {
       window.clearTimeout(t);
       removeEventListener("pointermove", stir);
       removeEventListener("keydown", stir);
+      removeEventListener("snow:snowman", snowman);
     };
   }, [sleeping, show]);
 

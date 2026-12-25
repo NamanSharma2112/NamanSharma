@@ -1,0 +1,60 @@
+/* The snow sits over the chapters (so it can rest on their buttons) and
+   under the corner controls, the passport and the island (so they stand
+   in it rather than being buried). It never takes the pointer itself:
+   engine.ts listens on the window. */
+.snow {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+html.snow-grab,
+html.snow-grab body {
+  cursor: grab;
+}
+html.snow-grabbing,
+html.snow-grabbing * {
+  cursor: grabbing !important;
+}
+
+.snow-toggle {
+  position: fixed;
+  right: 62px;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--quiet);
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 160ms ease, color 160ms ease, transform 160ms ease;
+}
+.snow-toggle[aria-pressed="true"] {
+  color: #cfe0ff;
+  opacity: 0.9;
+}
+@media (hover: hover) {
+  .snow-toggle:hover {
+    opacity: 1;
+  }
+}
+.snow-toggle:active {
+  transform: scale(0.92);
+}
+.snow-toggle svg {
+  transition: transform 500ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.snow-toggle[aria-pressed="true"] svg {
+  transform: rotate(60deg);
+}
+.snow-toggle:focus-visible {
+  outline: 2px solid var(--body);
+  outline-offset: 2px;
+}
